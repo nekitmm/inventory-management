@@ -182,8 +182,8 @@ export default {
     }
 
     // Single source of truth for the sidebar. Icons are 24px-grid stroke paths
-    // (no emoji, per project rules). Reports has no locale key today, so it keeps
-    // its hard-coded label via `label`.
+    // (no emoji, per project rules). Every entry uses `labelKey` (translated via navLabel);
+    // navLabel still accepts a plain `label` as a fallback for untranslated entries.
     const navItems = [
       { to: '/', labelKey: 'nav.overview', exact: true, icon: 'M4 13h6V4H4v9zm0 7h6v-4H4v4zm10 0h6v-9h-6v9zm0-16v4h6V4h-6z' },
       { to: '/inventory', labelKey: 'nav.inventory', icon: 'M21 8l-9-5-9 5v8l9 5 9-5V8zM3.3 7.5L12 12.5l8.7-5M12 12.5V21' },
@@ -191,7 +191,7 @@ export default {
       { to: '/spending', labelKey: 'nav.finance', icon: 'M3 8a2 2 0 012-2h14a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm0 3h18M7 15h3' },
       { to: '/demand', labelKey: 'nav.demandForecast', icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
       { to: '/restocking', labelKey: 'nav.restocking', icon: 'M20 12a8 8 0 01-14 5.3M4 12a8 8 0 0114-5.3M18 3v4h-4M6 21v-4h4' },
-      { to: '/reports', label: 'Reports', icon: 'M7 3h7l5 5v13H7V3zm7 0v5h5M10 13h6M10 17h6' }
+      { to: '/reports', labelKey: 'nav.reports', icon: 'M7 3h7l5 5v13H7V3zm7 0v5h5M10 13h6M10 17h6' }
     ]
 
     // Merge mock tasks from currentUser with API tasks
