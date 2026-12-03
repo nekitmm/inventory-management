@@ -22,7 +22,8 @@ Use the Task tool with these specialized subagents for appropriate tasks:
 ### MCP Tools
 - **ALWAYS use GitHub MCP tools** (`mcp__github__*`) for ALL GitHub operations
   - Exception: Local branches only - use `git checkout -b` instead of `mcp__github__create_branch`
-- **ALWAYS use Playwright MCP tools** (`mcp__playwright__*`) for browser testing
+- **Do NOT use Playwright MCP tools** (`mcp__playwright__*`). The Playwright MCP server is refused by enterprise policy ("not allowed by enterprise policy"), so don't try to add it, whether with `claude mcp add` or by editing `.mcp.json` or settings.
+  - For browser testing, use the Playwright library from a script instead. Install it in a scratch directory, not in `client/`, and drive the Chrome already installed (`executablePath: '/usr/bin/google-chrome'`, `args: ['--no-sandbox']`), because the browser download is blocked in this environment.
   - Test against: `http://localhost:3000` (frontend), `http://localhost:8001` (API)
 
 ## Stack
@@ -68,6 +69,9 @@ npm install && npm run dev
 - Backend: `server/main.py`, `server/mock_data.py`
 - Data: `server/data/*.json`
 - Styles: `client/src/App.vue`
+
+## Code Style
+- Always document non-obvious logic changes with comments
 
 ## Design System
 - Colors: Slate/gray (#0f172a, #64748b, #e2e8f0)

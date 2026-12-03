@@ -3,6 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // Runs before first paint: apply the stored (or OS-preferred) theme so the page
+    // never flashes light while the bundle loads. Keep in sync with composables/useTheme.js.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('app-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
   <title>Factory Inventory Management System</title>
 </head>
 <body>
