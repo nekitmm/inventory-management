@@ -89,6 +89,17 @@ class DemandForecast(BaseModel):
     forecasted_demand: int
     trend: str
     period: str
+    # Procurement fields used by the Restocking tab; optional so older data still validates
+    unit_cost: Optional[float] = None
+    lead_time_days: Optional[int] = None
+
+class RestockOrderLine(BaseModel):
+    sku: str
+    quantity: int
+
+class RestockOrderRequest(BaseModel):
+    items: List[RestockOrderLine]
+    budget: float
 
 class BacklogItem(BaseModel):
     id: str
@@ -165,6 +176,124 @@ def get_order(order_id: str):
 def get_demand_forecasts():
     """Get demand forecasts"""
     return demand_forecasts
+
+# In-memory store for restocking orders; resets on server restart like all mock data.
+# Kept separate from `orders` so the existing Orders data and its filters are untouched.
+submitted_orders: list = []
+
+def _restock_needs() -> list:
+    """Build restock candidates: forecast demand not already covered by stock on hand."""
+    on_hand_by_sku: dict = {}
+    for inv in inventory_items:
+        # Sum across warehouses; a SKU can be stocked in several locations
+        on_hand_by_sku[inv["sku"]] = on_hand_by_sku.get(inv["sku"], 0) + inv["quantity_on_hand"]
+
+    candidates = []
+    for f in demand_forecasts:
+        if f.get("unit_cost") is None or f.get("lead_time_days") is None:
+            continue
+        # SKUs missing from inventory are treated as having zero stock, so the full forecast is needed
+        on_hand = on_hand_by_sku.get(f["item_sku"], 0)
+        need = max(0, f["forecasted_demand"] - on_hand)
+        if need == 0:
+            continue
+        change = (f["forecasted_demand"] - f["current_demand"]) / f["current_demand"] if f["current_demand"] else 0
+        candidates.append({
+            "sku": f["item_sku"],
+            "name": f["item_name"],
+            "trend": f["trend"],
+            "forecasted_demand": f["forecasted_demand"],
+            "on_hand": on_hand,
+            "need": need,
+            "unit_cost": f["unit_cost"],
+            "lead_time_days": f["lead_time_days"],
+            "_change": change,
+        })
+    # Most urgent first: growing demand ahead of stable/declining, then by largest relative growth
+    candidates.sort(key=lambda c: (c["trend"] != "increasing", -c["_change"]))
+    return candidates
+
+@app.get("/api/restocking/recommendations")
+def get_restock_recommendations(budget: float):
+    """Recommend items to restock within a budget, most urgent first"""
+    if budget < 0:
+        raise HTTPException(status_code=400, detail="Budget must not be negative")
+
+    candidates = _restock_needs()
+    full_cost = round(sum(c["need"] * c["unit_cost"] for c in candidates), 2)
+
+    items = []
+    remaining = budget
+    for c in candidates:
+        # Fund as many units as the remaining budget affords; the last item may be partially funded
+        qty = min(c["need"], int(remaining // c["unit_cost"]))
+        if qty <= 0:
+            continue
+        line_cost = round(qty * c["unit_cost"], 2)
+        remaining = round(remaining - line_cost, 2)
+        items.append({
+            "sku": c["sku"], "name": c["name"], "trend": c["trend"],
+            "forecasted_demand": c["forecasted_demand"], "on_hand": c["on_hand"],
+            "need": c["need"], "quantity": qty, "unit_cost": c["unit_cost"],
+            "line_cost": line_cost, "lead_time_days": c["lead_time_days"],
+        })
+
+    total_cost = round(sum(i["line_cost"] for i in items), 2)
+    return {
+        "budget": budget,
+        "total_cost": total_cost,
+        "remaining": round(budget - total_cost, 2),
+        "full_restock_cost": full_cost,
+        "items": items,
+    }
+
+@app.post("/api/restocking/orders")
+def place_restock_order(request: RestockOrderRequest):
+    """Submit a restocking order; costs and lead times are re-derived server-side"""
+    from datetime import date, timedelta
+
+    if not request.items:
+        raise HTTPException(status_code=400, detail="Order must contain at least one item")
+
+    forecast_by_sku = {f["item_sku"]: f for f in demand_forecasts if f.get("unit_cost") is not None}
+    lines = []
+    for line in request.items:
+        f = forecast_by_sku.get(line.sku)
+        if f is None:
+            raise HTTPException(status_code=400, detail=f"Unknown SKU: {line.sku}")
+        if line.quantity <= 0:
+            raise HTTPException(status_code=400, detail=f"Quantity must be positive for {line.sku}")
+        lines.append({
+            "sku": line.sku, "name": f["item_name"], "quantity": line.quantity,
+            "unit_cost": f["unit_cost"], "lead_time_days": f["lead_time_days"],
+        })
+
+    total = round(sum(l["quantity"] * l["unit_cost"] for l in lines), 2)
+    # Never trust the client's total: the budget is enforced against the recomputed cost
+    if total > request.budget:
+        raise HTTPException(status_code=400, detail="Order total exceeds budget")
+
+    today = date.today()
+    # The order is only complete once its slowest item arrives
+    lead_time = max(l["lead_time_days"] for l in lines)
+    seq = len(submitted_orders) + 1
+    order = {
+        "id": f"RST-{seq}",
+        "order_number": f"RST-{today.year}-{seq:04d}",
+        "items": lines,
+        "total_value": total,
+        "status": "Submitted",
+        "order_date": today.isoformat(),
+        "lead_time_days": lead_time,
+        "expected_delivery": (today + timedelta(days=lead_time)).isoformat(),
+    }
+    submitted_orders.append(order)
+    return order
+
+@app.get("/api/restocking/orders")
+def get_restock_orders():
+    """List submitted restocking orders, newest first"""
+    return list(reversed(submitted_orders))
 
 @app.get("/api/backlog", response_model=List[BacklogItem])
 def get_backlog():

@@ -6,8 +6,19 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
-    subtitle: 'Inventory Management System'
+    subtitle: 'Inventory Management System',
+    expandSidebar: 'Expand sidebar',
+    collapseSidebar: 'Collapse sidebar',
+    openMenu: 'Open menu'
+  },
+
+  // Theme switch (sidebar footer)
+  theme: {
+    toggle: 'Dark mode',
+    dark: 'Dark theme',
+    light: 'Light theme'
   },
 
   // Dashboard
@@ -112,6 +123,13 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submitted: {
+      title: 'Submitted Orders',
+      empty: 'No restocking orders have been submitted yet.',
+      leadTime: 'Lead Time',
+      days: '{count} days',
+      unitCost: 'Unit cost'
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -206,7 +224,40 @@ export default {
     backordered: 'Backordered',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
-    adequate: 'Adequate'
+    adequate: 'Adequate',
+    submitted: 'Submitted'
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan purchase orders for forecasted demand within a budget',
+    budget: 'Budget',
+    budgetSlider: 'Restocking budget',
+    plannedSpend: 'Planned Spend',
+    remaining: 'Remaining',
+    itemsToOrder: 'Items to Order',
+    fullRestockCost: 'Full restock cost: {amount}',
+    recommendations: 'Recommended Purchases',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    orderPlaced: 'Order {number} placed. Expected delivery: {date}.',
+    orderFailed: 'Failed to place order: {message}',
+    loadFailed: 'Failed to load recommendations: {message}',
+    emptyTitle: 'Nothing to restock at this budget',
+    emptyHint: 'Increase the budget to see recommended purchases.',
+    table: {
+      sku: 'SKU',
+      item: 'Item',
+      trend: 'Trend',
+      forecast: 'Forecast',
+      onHand: 'On Hand',
+      quantity: 'Qty',
+      unitCost: 'Unit Cost',
+      lineCost: 'Line Cost',
+      leadTime: 'Lead Time'
+    },
+    days: '{count} days'
   },
 
   // Trends

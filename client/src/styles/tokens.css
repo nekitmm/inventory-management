@@ -1,0 +1,136 @@
+/*
+ * Design tokens for the SaaS redesign. Every global style in App.vue reads from
+ * these variables instead of raw values. The palette is the app's existing
+ * slate + blue (#2563eb) palette; only the structure is new.
+ *
+ * Theming: :root holds the light values (the default). :root[data-theme="dark"]
+ * overrides only the color/shadow tokens. useTheme.js sets data-theme on <html>.
+ * Components must use these tokens, never raw color literals, so both themes work.
+ */
+:root {
+  color-scheme: light; /* native controls (selects, range, scrollbars) follow the theme */
+
+  /* Color: neutrals */
+  --color-bg: #f8fafc;            /* page background */
+  --color-surface: #ffffff;       /* cards, sidebar, inputs */
+  --color-surface-muted: #f1f5f9; /* table headers, hover rows */
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-text: #0f172a;
+  --color-text-secondary: #334155; /* table cell text */
+  --color-text-muted: #64748b;     /* 4.8:1 on white, AA for body text */
+
+  /* Color: accent and status. "-soft" is a tinted background, "-text" is the
+     darker foreground that keeps AA contrast on that tint. */
+  --color-accent: #2563eb;
+  --color-accent-soft: #eff6ff;
+  --color-success: #059669;  --color-success-soft: #d1fae5;  --color-success-text: #065f46;
+  --color-warning: #d97706;  --color-warning-soft: #fef3c7;  --color-warning-text: #92400e;
+  --color-danger:  #dc2626;  --color-danger-soft:  #fee2e2;  --color-danger-text:  #991b1b;
+  --color-info:    #2563eb;  --color-info-soft:    #dbeafe;  --color-info-text:    #1e40af;
+  --color-neutral-soft: #e0e7ff; --color-neutral-text: #3730a3; /* "stable" badge */
+
+  /* Color: extra semantic tokens (added for dark mode) */
+  --color-text-subtle: #475569;    /* between secondary and muted */
+  --color-text-faint: #94a3b8;     /* placeholders, disabled hints */
+  --color-on-accent: #ffffff;      /* text on solid accent/status fills */
+  --color-on-chart: #ffffff;       /* glyphs on chart-colored chips (dark theme uses lighter chart colors, so it flips to dark) */
+  --color-accent-deep: #1e40af;    /* gradient end behind white text */
+  --color-input-bg: #ffffff;       /* text inputs, selects */
+  --color-overlay: rgba(0, 0, 0, 0.5);          /* modal and drawer backdrops */
+  --color-focus-ring: rgba(59, 130, 246, 0.1);  /* soft glow around focused inputs */
+
+  /* Solid fills for buttons (always paired with --color-on-accent) */
+  --color-accent-solid: #3b82f6;        --color-accent-solid-hover: #2563eb;
+  --color-danger-solid: #ef4444;        --color-danger-solid-hover: #dc2626;
+  --color-neutral-solid: #64748b;       --color-neutral-solid-hover: #475569;
+
+  /* Very light tints and borders for status panels */
+  --color-success-subtle: #f0fdf4; --color-success-border: #a7f3d0;
+  --color-warning-subtle: #fffbeb; --color-warning-border: #fed7aa;
+  --color-danger-subtle:  #fef2f2; --color-danger-border:  #fecaca;
+  --color-info-border: #bfdbfe;
+  --color-violet-subtle: #f5f3ff;  --color-violet-border: #c4b5fd;
+
+  /* Data-visualization colors (chart fills, strokes, legend dots) */
+  --color-chart-blue: #3b82f6;  --color-chart-blue-light: #60a5fa;
+  --color-chart-green: #10b981; --color-chart-amber: #f59e0b;
+  --color-chart-red: #ef4444;   --color-chart-violet: #8b5cf6;
+
+  /* Brand gradient (identical in both themes; white text sits on it) */
+  --color-brand: #667eea; --color-brand-end: #764ba2;
+
+  /* Spacing: 4px base */
+  --space-1: 4px;  --space-2: 8px;   --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px;  --space-7: 48px;
+
+  /* Type */
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-xs: 12px; --text-sm: 14px; --text-base: 15px; --text-lg: 18px; --text-xl: 24px; --text-2xl: 30px;
+  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600;
+
+  /* Shape and depth */
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.15);
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --sidebar-width-collapsed: 64px; /* icons-only rail */
+  --content-max: 1600px;
+
+  /* Motion */
+  --transition: 150ms ease;
+}
+
+/* Dark theme: slate-based. Soft status backgrounds are translucent tints so they
+   blend with whatever surface they sit on; their text colors are light tints
+   chosen for >= 4.5:1 against the blended result (checked, see design notes). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #0b1220;
+  --color-surface: #111c33;
+  --color-surface-muted: #1e293b;
+  --color-border: #263449;
+  --color-border-strong: #3b4a63;
+  --color-text: #e2e8f0;
+  --color-text-secondary: #cbd5e1;
+  --color-text-subtle: #b4c0d1;
+  --color-text-muted: #94a3b8;
+  --color-text-faint: #8493a9;
+
+  --color-accent: #60a5fa;
+  --color-accent-soft: rgba(96, 165, 250, 0.16);
+  --color-success: #34d399;  --color-success-soft: rgba(52, 211, 153, 0.16);  --color-success-text: #6ee7b7;
+  --color-warning: #fbbf24;  --color-warning-soft: rgba(251, 191, 36, 0.16);  --color-warning-text: #fcd34d;
+  --color-danger:  #f87171;  --color-danger-soft:  rgba(248, 113, 113, 0.16); --color-danger-text:  #fca5a5;
+  --color-info:    #60a5fa;  --color-info-soft:    rgba(96, 165, 250, 0.16);  --color-info-text:    #93c5fd;
+  --color-neutral-soft: rgba(129, 140, 248, 0.18); --color-neutral-text: #a5b4fc;
+
+  --color-on-accent: #ffffff;
+  --color-on-chart: #0b1220;
+  --color-input-bg: #0d172b;
+  --color-overlay: rgba(2, 6, 14, 0.72);
+  --color-focus-ring: rgba(96, 165, 250, 0.3);
+
+  /* Solid fills darkened so white text keeps >= 4.5:1 */
+  --color-accent-solid: #2563eb;  --color-accent-solid-hover: #1d4ed8;
+  --color-danger-solid: #dc2626;  --color-danger-solid-hover: #b91c1c;
+  --color-neutral-solid: #475569; --color-neutral-solid-hover: #334155;
+
+  --color-success-subtle: rgba(52, 211, 153, 0.08);  --color-success-border: rgba(52, 211, 153, 0.3);
+  --color-warning-subtle: rgba(251, 191, 36, 0.08);  --color-warning-border: rgba(251, 191, 36, 0.3);
+  --color-danger-subtle:  rgba(248, 113, 113, 0.08); --color-danger-border:  rgba(248, 113, 113, 0.4);
+  --color-info-border: rgba(96, 165, 250, 0.3);
+  --color-violet-subtle: rgba(167, 139, 250, 0.1);   --color-violet-border: rgba(167, 139, 250, 0.3);
+
+  --color-chart-blue: #60a5fa;  --color-chart-blue-light: #93c5fd;
+  --color-chart-green: #34d399; --color-chart-amber: #fbbf24;
+  --color-chart-red: #f87171;   --color-chart-violet: #a78bfa;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.6);
+}

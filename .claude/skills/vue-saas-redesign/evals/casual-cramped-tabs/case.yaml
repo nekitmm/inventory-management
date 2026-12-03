@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: casual-cramped-tabs
+expected_outcome: |
+  Navigation moved to a vertical left sidebar with a cleaner overall look even though the user never named a sidebar; nothing lost.
